@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 
 /// A Python module implemented in Rust.
 #[pymodule]
-fn schematodes(_py: Python, m: &PyModule) -> PyResult<()> {
+fn schematodes(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(schemer, m)?)?;
     m.add_class::<TwoSymbolSchema>()?;
     Ok(())
@@ -38,8 +38,12 @@ impl TwoSymbolSchema {
         }
     }
     #[getter]
-    fn get_redescribed_schemata(&self) -> Vec<Vec<u8>> {
-        self.redescribed_schemata.clone()
+    fn get_redescribed_schemata(&self) -> Vec<Vec<u32>> {
+        // PyO3 0.23+ maps Vec<u8> to bytes; return u32 so Python still gets list[int].
+        self.redescribed_schemata
+            .iter()
+            .map(|row| row.iter().map(|&x| u32::from(x)).collect())
+            .collect()
     }
     #[getter]
     fn get_bubble_indices(&self) -> Vec<Vec<usize>> {
@@ -47,6 +51,7 @@ impl TwoSymbolSchema {
     }
 
     #[staticmethod]
+    #[pyo3(signature = (redescribed_schemata, signature=None, max_symbol=None))]
     fn trivial(
         redescribed_schemata: Vec<Vec<u8>>,
         signature: Option<Vec<usize>>,
@@ -78,6 +83,7 @@ impl TwoSymbolSchema {
 /// This is the function that will be used in Python to redescribe a set of
 /// one-symbol schemata as a list of two-symbol schemata.
 #[pyfunction]
+#[pyo3(signature = (pis, max_symbol=None))]
 fn schemer(pis: Vec<Vec<u8>>, max_symbol: Option<usize>) -> Vec<TwoSymbolSchema> {
     let max_symbol = max_symbol.unwrap_or_else(|| compute_max_symbol(&pis));
 

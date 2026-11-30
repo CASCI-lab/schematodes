@@ -5,7 +5,7 @@ description = "A tool for expressing permutation symmetries in sets of tuples."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.7"
-version = "1.0.1"
+version = "1.0.2"
 classifiers = [
     "Programming Language :: Rust",
     "Programming Language :: Python :: Implementation :: CPython",
