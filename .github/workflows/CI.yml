@@ -10,6 +10,8 @@ on:
     branches:
       - main
       - master
+      # Temporary: allow CI on this test branch; remove after validation.
+      - ci/fix-linux-x86-manylinux-2_28
     tags:
       - '*'
   pull_request:
