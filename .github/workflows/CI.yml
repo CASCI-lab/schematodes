@@ -23,7 +23,21 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        target: [x86_64, x86, aarch64, armv7, s390x, ppc64le]
+        include:
+          - target: x86_64
+            manylinux: auto
+          # i686: manylinux2014 (CentOS 7) breaks when maturin-action yum-installs
+          # libatomic against vault.centos.org. Use AlmaLinux-based 2_28 instead.
+          - target: x86
+            manylinux: "2_28"
+          - target: aarch64
+            manylinux: auto
+          - target: armv7
+            manylinux: auto
+          - target: s390x
+            manylinux: auto
+          - target: ppc64le
+            manylinux: auto
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,7 +49,7 @@ jobs:
           target: ${{ matrix.target }}
           args: --release --out dist -i 3.10 3.11 3.12 3.13 3.14
           sccache: 'true'
-          manylinux: auto
+          manylinux: ${{ matrix.manylinux }}
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
