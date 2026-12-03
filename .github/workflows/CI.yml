@@ -24,7 +24,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [x86_64, x86, aarch64, armv7, s390x, ppc64le]
+        include:
+          - target: x86_64
+            manylinux: auto
+          - target: x86
+            manylinux: auto
+          - target: aarch64
+            manylinux: auto
+          # Cross targets: prefer manylinux_2_28-cross (newer GCC) over
+          # manylinux2014-cross, which can fail under modern Rust/Python.
+          - target: armv7
+            manylinux: "2_28"
+          - target: s390x
+            manylinux: "2_28"
+          - target: ppc64le
+            manylinux: "2_28"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,7 +50,7 @@ jobs:
           target: ${{ matrix.target }}
           args: --release --out dist -i 3.10 3.11 3.12 3.13 3.14
           sccache: 'true'
-          manylinux: auto
+          manylinux: ${{ matrix.manylinux }}
           # Docker 29.4.2 on ubuntu-26.04 (ubuntu-latest) blocks socketcall(2) in
           # i686 containers, so DNS/yum fail. Disable seccomp for x86 only.
           # https://github.com/actions/runner-images/issues/14790
