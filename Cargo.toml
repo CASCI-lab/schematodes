@@ -1,5 +1,6 @@
 [package]
 name = "schematodes"
+# Release CI overwrites this from setuptools_scm (git tags) via scripts/sync_version.py.
 version = "1.0.2"
 edition = "2021"
 
