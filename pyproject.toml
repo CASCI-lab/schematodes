@@ -5,25 +5,30 @@ description = "A tool for expressing permutation symmetries in sets of tuples."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.7"
-version = "1.0.2"
+dynamic = ["version"]
 classifiers = [
     "Programming Language :: Rust",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
 ]
 
+[project.optional-dependencies]
+dev = [
+    "setuptools-scm",
+    "pytest",
+]
 
 [build-system]
 requires = ["maturin>=1.0,<2.0"]
 build-backend = "maturin"
 
-
 [tool.maturin]
 features = ["pyo3/extension-module"]
 
+[tool.setuptools_scm]
+
 [tool.isort]
 profile = "black"
-
 
 [tool.pytest]
 testpaths = ["tests"]
